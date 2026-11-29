@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestro Calendario de Adviento ❤️</title>
+<meta name="theme-color" content="#f6d9de">
+<style>
+/* ==========================================================================
+   ESTILOS
+   ========================================================================== */
+:root {
+  --rosa: #f4c6d0;
+  --rosa-fuerte: #d9788f;
+  --beige: #f7ece0;
+  --blanco: #fffdfb;
+  --dorado: #c9a24b;
+  --texto: #5a3a43;
+  --fuente: Georgia, "Palatino Linotype", Palatino, "Book Antiqua", "Times New Roman", serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100vh;
+  font-family: var(--fuente);
+  color: var(--texto);
+  background: linear-gradient(160deg, #fbe3e8 0%, var(--beige) 50%, #f8d7de 100%) fixed;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+
+/* Corazones flotantes (se crean con JS) */
+.corazones { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.corazon {
+  position: absolute; bottom: -40px; color: var(--rosa-fuerte); opacity: 0;
+  animation: flotar linear infinite;
+}
+@keyframes flotar {
+  0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: .22; }
+  90%  { opacity: .12; }
+  100% { transform: translateY(-110vh) translateX(30px) rotate(25deg); opacity: 0; }
+}
+
+main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; }
+
+/* Cabecera */
+header { text-align: center; margin-bottom: 28px; }
+h1 {
+  font-size: clamp(1.9rem, 6vw, 3.2rem);
+  font-weight: 400; letter-spacing: .01em; line-height: 1.15;
+  color: var(--texto);
+  text-shadow: 0 1px 0 #fff;
+}
+.subtitulo { margin-top: 10px; font-style: italic; font-size: clamp(1rem, 3.2vw, 1.2rem); color: #8a6670; }
+.adorno { width: 90px; height: 2px; margin: 18px auto 0; background: linear-gradient(90deg, transparent, var(--dorado), transparent); }
+
+/* Contador */
+.contador {
+  display: inline-block; margin: 18px auto 0; padding: 7px 18px; border-radius: 999px;
+  background: rgba(255,255,255,.55); border: 1px solid rgba(201,162,75,.45);
+  font-size: .95rem; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.contador strong { color: var(--dorado); }
+
+/* Cuadrícula */
+.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px; }
+@media (min-width: 700px) { .cuadricula { grid-template-columns: repeat(6, 1fr); gap: 18px; } }
+
+.casilla {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative;
+  font-family: var(--fuente); font-size: clamp(1.6rem, 6vw, 2.2rem); color: var(--texto);
+  cursor: pointer; border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255,255,255,.7), rgba(255,255,255,.25));
+  border: 1px solid rgba(255,255,255,.8);
+  box-shadow: 0 8px 24px rgba(217,120,143,.18), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent;
+  animation: entrada .6s cubic-bezier(.2,.8,.3,1) backwards;
+  animation-delay: calc(var(--i) * 45ms);
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease, opacity .6s ease;
+}
+@keyframes entrada { from { opacity: 0; transform: translateY(18px) scale(.92); } }
+.casilla::before { /* marco dorado interior */
+  content: ""; position: absolute; inset: 6px; border-radius: 16px;
+  border: 1px solid rgba(201,162,75,.45); pointer-events: none;
+}
+@media (hover: hover) {
+  .casilla:not(.bloqueada):hover { transform: translateY(-5px) scale(1.04); box-shadow: 0 14px 30px rgba(217,120,143,.32); }
+}
+.casilla:active { transform: scale(.96); }
+.casilla:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
+.casilla.abierta {
+  background: linear-gradient(145deg, rgba(244,198,208,.85), rgba(255,236,200,.6));
+  color: #fff; text-shadow: 0 1px 3px rgba(150,70,90,.5);
+}
+.casilla.abierta::after { content: "✓"; position: absolute; bottom: 6px; right: 11px; font-size: .85rem; font-weight: bold; color: var(--dorado); text-shadow: none; }
+/* Casilla bloqueada: más apagada y con candado */
+.casilla.bloqueada { opacity: .6; cursor: not-allowed; filter: saturate(.75); }
+.casilla.bloqueada::after { content: "🔒"; position: absolute; bottom: 6px; right: 9px; font-size: .85rem; text-shadow: none; }
+
+/* Nuestra historia completa (galería) */
+.historia { margin: 48px auto 0; text-align: center; }
+.historia h2 { font-weight: 400; font-size: clamp(1.5rem, 5vw, 2.2rem); }
+.historia.bloqueada { opacity: .7; }
+.historia.bloqueada h2::after { content: " 🔒"; font-size: .6em; }
+.historia-nota { margin: 8px auto 22px; max-width: 460px; font-style: italic; color: #8a6670; }
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; text-align: left; }
+.galeria[hidden] { display: none; }
+@media (min-width: 700px) { .galeria { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+.tarjeta {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden; cursor: pointer;
+  font-family: var(--fuente); font-size: 1rem; color: var(--texto); text-align: left; border-radius: 20px;
+  background: rgba(255,255,255,.6); border: 1px solid rgba(201,162,75,.4);
+  box-shadow: 0 8px 22px rgba(217,120,143,.16);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent; transition: transform .3s ease, box-shadow .3s ease;
+}
+@media (hover: hover) { .tarjeta:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(217,120,143,.3); } }
+.tarjeta:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
+.tarjeta-img, .tarjeta-vacia { width: 100%; aspect-ratio: 4/3; display: block; }
+.tarjeta-img { object-fit: cover; background: var(--rosa); }
+.tarjeta-vacia { display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; background: linear-gradient(135deg, var(--rosa), #f8e3c8); }
+.tarjeta-info { padding: 10px 14px 14px; }
+.tarjeta-dia { font-size: .8rem; color: var(--dorado); }
+.tarjeta-titulo { line-height: 1.3; }
+.galeria.aparece .tarjeta { animation: entrada .6s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: calc(var(--i) * 50ms); }
+
+/* Aviso para casillas bloqueadas */
+.aviso {
+  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 15;
+  width: max-content; max-width: min(92vw, 420px); padding: 12px 22px; border-radius: 22px; text-align: center;
+  color: var(--texto); background: rgba(255,253,251,.95); border: 1px solid rgba(201,162,75,.6);
+  box-shadow: 0 10px 28px rgba(90,58,67,.25);
+  transform: translate(-50%, 20px); opacity: 0; visibility: hidden;
+  transition: opacity .35s ease, transform .35s ease, visibility .35s;
+}
+.aviso.visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+/* Modal */
+.fondo-modal {
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(90,58,67,.45);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s;
+}
+.fondo-modal.activo { opacity: 1; visibility: visible; }
+.modal {
+  position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+  border-radius: 26px; background: var(--blanco); border: 1px solid rgba(201,162,75,.55);
+  box-shadow: 0 24px 60px rgba(90,58,67,.35);
+  transform: translateY(24px) scale(.94); transition: transform .4s cubic-bezier(.2,.9,.3,1.1);
+}
+.fondo-modal.activo .modal { transform: none; }
+.modal-imagen { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: var(--rosa); }
+.modal-sin-imagen {
+  width: 100%; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
+  font-size: 4rem; color: #fff; background: linear-gradient(135deg, var(--rosa), #f8e3c8);
+}
+.modal-cuerpo { padding: 22px 24px 26px; text-align: center; }
+.modal-dia { font-size: .9rem; color: var(--dorado); margin-bottom: 4px; }
+.modal h3 { font-weight: 400; font-size: 1.6rem; line-height: 1.2; margin-bottom: 12px; }
+.modal-texto { line-height: 1.7; white-space: pre-line; }
+.boton-enlace {
+  display: inline-block; margin-top: 18px; padding: 11px 26px; border-radius: 999px; text-decoration: none;
+  color: #fff; background: linear-gradient(135deg, var(--rosa-fuerte), #e59aa9);
+  box-shadow: 0 6px 16px rgba(217,120,143,.4); transition: transform .25s ease, box-shadow .25s ease;
+}
+.boton-enlace:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(217,120,143,.5); }
+.cerrar {
+  position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%;
+  font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--texto);
+  background: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.15); transition: transform .25s ease;
+}
+.cerrar:hover { transform: rotate(90deg); }
+.cerrar:focus-visible, .boton-enlace:focus-visible { outline: 3px solid var(--dorado); outline-offset: 2px; }
+
+/* Ventana especial final */
+.modal-final .modal-cuerpo { padding: 46px 28px 38px; }
+.final-corazon { font-size: 3.2rem; line-height: 1; color: var(--rosa-fuerte); animation: latido 1.8s ease-in-out infinite; }
+.modal-final h3 { margin-top: 12px; }
+@keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+
+/* Confeti */
+#confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+
+/* Accesibilidad: respeta "reducir movimiento" */
+@media (prefers-reduced-motion: reduce) {
+  .casilla { animation: none; }
+  .final-corazon, .galeria.aparece .tarjeta { animation: none; }
+  .corazones { display: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="corazones" id="corazones" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <h1>Nuestro Calendario de Adviento ❤️</h1>
+    <p class="subtitulo">24 recuerdos para volver a vivir nuestra historia</p>
+    <div class="adorno"></div>
+    <div class="contador" id="contador" aria-live="polite"></div>
+  </header>
+
+  <section class="cuadricula" id="cuadricula" aria-label="Calendario de adviento"></section>
+
+  <!-- Galería: se desbloquea al abrir las 24 casillas -->
+  <section class="historia" id="historia" aria-labelledby="historiaTitulo">
+    <h2 id="historiaTitulo">Nuestra historia completa ❤️</h2>
+    <p class="historia-nota" id="historiaNota"></p>
+    <div class="galeria" id="galeria" hidden></div>
+  </section>
+
+  <!-- Aviso al pulsar una casilla bloqueada -->
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+</main>
+
+<!-- Modal -->
+<div class="fondo-modal" id="fondoModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <button class="cerrar" id="cerrar" aria-label="Cerrar">✕</button>
+    <div id="modalMedia"></div>
+    <div class="modal-cuerpo">
+      <p class="modal-dia" id="modalDia"></p>
+      <h3 id="modalTitulo"></h3>
+      <p class="modal-texto" id="modalDescripcion"></p>
+      <a class="boton-enlace" id="modalEnlace" target="_blank" rel="noopener noreferrer" hidden>Ver más</a>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana especial: se abre tras la casilla 24 -->
+<div class="fondo-modal" id="fondoFinal">
+  <div class="modal modal-final" role="dialog" aria-modal="true" aria-labelledby="finalTitulo">
+    <button class="cerrar" id="cerrarFinal" aria-label="Cerrar">✕</button>
+    <div class="modal-cuerpo">
+      <div class="final-corazon" aria-hidden="true">❤</div>
+      <h3 id="finalTitulo"></h3>
+      <p class="modal-texto" id="finalTexto"></p>
+    </div>
+  </div>
+</div>
+
+<canvas id="confeti" aria-hidden="true"></canvas>
+
+<script>
+// ==========================================================================
+// CONFIGURACIÓN DEL CALENDARIO
+// ==========================================================================
+const ANIO = 2026;          // Año del calendario.
+const MES = 12;             // Mes (1-12). La casilla N se desbloquea el día N de este mes,
+                            // a las 00:00 según la fecha del dispositivo de quien la abre.
+const MODO_PRUEBA = false;  // true  = todas las casillas y la galería final desbloqueadas para revisar
+                            //         el contenido (en este modo NO se guarda ni se lee el progreso).
+                            // false = desbloqueo automático por fecha. Déjalo así al compartir.
+
+/* ==========================================================================
+   PERSONALIZACIÓN RÁPIDA
+   --------------------------------------------------------------------------
+   1. Más abajo está el array "recuerdos" con 24 objetos (uno por día).
+      Reemplaza en cada uno los textos en MAYÚSCULAS:
+        - TÍTULO_DÍA_N       → el título del recuerdo (texto corto).
+        - DESCRIPCIÓN_DÍA_N  → la descripción. Puedes usar \n para saltos de línea.
+        - IMAGEN_DÍA_N       → la ruta o URL de la foto. Ejemplos:
+                                 "fotos/dia1.jpg"  (archivo subido junto a index.html)
+                                 "https://tudominio.com/foto.jpg"
+                               Si dejas el placeholder, se mostrará un corazón.
+        - ENLACE_DÍA_N       → una URL (canción, vídeo, mapa...). Si no quieres
+                               botón, pon "" (cadena vacía) o deja el placeholder:
+                               el botón se oculta solo.
+   2. Sube tus fotos a la misma carpeta (o a una subcarpeta "fotos") en GitHub Pages.
+   3. Cambia el texto del botón con TEXTO_BOTON.
+   4. Cambia la ventana final (se abre al abrir la casilla 24) con MENSAJE_FINAL.
+   5. Antes de compartir la página, pon MODO_PRUEBA = true (arriba) para revisar todo
+      el contenido y vuelve a ponerlo en false al terminar.
+   ========================================================================== */
+const TEXTO_BOTON = "Ver más";
+const MENSAJE_FINAL = {
+  titulo: "Feliz Navidad ❤️",
+  texto: "Gracias por formar parte de todos estos recuerdos. Te quiero ❤️"
+};
+
+/* ==========================================================================
+   DATOS: LOS 24 RECUERDOS (no cambies los nombres de las propiedades)
+   ========================================================================== */
+const recuerdos = [
+{
+dia: 1,
+titulo: "TÍTULO_DÍA_1",
+descripcion: "DESCRIPCIÓN_DÍA_1",
+imagen: "IMAGEN_DÍA_1",
+enlace: "ENLACE_DÍA_1"
+},
+{
+dia: 2,
+titulo: "TÍTULO_DÍA_2",
+descripcion: "DESCRIPCIÓN_DÍA_2",
+imagen: "IMAGEN_DÍA_2",
+enlace: "ENLACE_DÍA_2"
+},
+{
+dia: 3,
+titulo: "TÍTULO_DÍA_3",
+descripcion: "DESCRIPCIÓN_DÍA_3",
+imagen: "IMAGEN_DÍA_3",
+enlace: "ENLACE_DÍA_3"
+},
+{
+dia: 4,
+titulo: "TÍTULO_DÍA_4",
+descripcion: "DESCRIPCIÓN_DÍA_4",
+imagen: "IMAGEN_DÍA_4",
+enlace: "ENLACE_DÍA_4"
+},
+{
+dia: 5,
+titulo: "TÍTULO_DÍA_5",
+descripcion: "DESCRIPCIÓN_DÍA_5",
+imagen: "IMAGEN_DÍA_5",
+enlace: "ENLACE_DÍA_5"
+},
+{
+dia: 6,
+titulo: "TÍTULO_DÍA_6",
+descripcion: "DESCRIPCIÓN_DÍA_6",
+imagen: "IMAGEN_DÍA_6",
+enlace: "ENLACE_DÍA_6"
+},
+{
+dia: 7,
+titulo: "TÍTULO_DÍA_7",
+descripcion: "DESCRIPCIÓN_DÍA_7",
+imagen: "IMAGEN_DÍA_7",
+enlace: "ENLACE_DÍA_7"
+},
+{
+dia: 8,
+titulo: "TÍTULO_DÍA_8",
+descripcion: "DESCRIPCIÓN_DÍA_8",
+imagen: "IMAGEN_DÍA_8",
+enlace: "ENLACE_DÍA_8"
+},
+{
+dia: 9,
+titulo: "TÍTULO_DÍA_9",
+descripcion: "DESCRIPCIÓN_DÍA_9",
+imagen: "IMAGEN_DÍA_9",
+enlace: "ENLACE_DÍA_9"
+},
+{
+dia: 10,
+titulo: "TÍTULO_DÍA_10",
+descripcion: "DESCRIPCIÓN_DÍA_10",
+imagen: "IMAGEN_DÍA_10",
+enlace: "ENLACE_DÍA_10"
+},
+{
+dia: 11,
+titulo: "TÍTULO_DÍA_11",
+descripcion: "DESCRIPCIÓN_DÍA_11",
+imagen: "IMAGEN_DÍA_11",
+enlace: "ENLACE_DÍA_11"
+},
+{
+dia: 12,
+titulo: "TÍTULO_DÍA_12",
+descripcion: "DESCRIPCIÓN_DÍA_12",
+imagen: "IMAGEN_DÍA_12",
+enlace: "ENLACE_DÍA_12"
+},
+{
+dia: 13,
+titulo: "TÍTULO_DÍA_13",
+descripcion: "DESCRIPCIÓN_DÍA_13",
+imagen: "IMAGEN_DÍA_13",
+enlace: "ENLACE_DÍA_13"
+},
+{
+dia: 14,
+titulo: "TÍTULO_DÍA_14",
+descripcion: "DESCRIPCIÓN_DÍA_14",
+imagen: "IMAGEN_DÍA_14",
+enlace: "ENLACE_DÍA_14"
+},
+{
+dia: 15,
+titulo: "TÍTULO_DÍA_15",
+descripcion: "DESCRIPCIÓN_DÍA_15",
+imagen: "IMAGEN_DÍA_15",
+enlace: "ENLACE_DÍA_15"
+},
+{
+dia: 16,
+titulo: "TÍTULO_DÍA_16",
+descripcion: "DESCRIPCIÓN_DÍA_16",
+imagen: "IMAGEN_DÍA_16",
+enlace: "ENLACE_DÍA_16"
+},
+{
+dia: 17,
+titulo: "TÍTULO_DÍA_17",
+descripcion: "DESCRIPCIÓN_DÍA_17",
+imagen: "IMAGEN_DÍA_17",
+enlace: "ENLACE_DÍA_17"
+},
+{
+dia: 18,
+titulo: "TÍTULO_DÍA_18",
+descripcion: "DESCRIPCIÓN_DÍA_18",
+imagen: "IMAGEN_DÍA_18",
+enlace: "ENLACE_DÍA_18"
+},
+{
+dia: 19,
+titulo: "TÍTULO_DÍA_19",
+descripcion: "DESCRIPCIÓN_DÍA_19",
+imagen: "IMAGEN_DÍA_19",
+enlace: "ENLACE_DÍA_19"
+},
+{
+dia: 20,
+titulo: "TÍTULO_DÍA_20",
+descripcion: "DESCRIPCIÓN_DÍA_20",
+imagen: "IMAGEN_DÍA_20",
+enlace: "ENLACE_DÍA_20"
+},
+{
+dia: 21,
+titulo: "TÍTULO_DÍA_21",
+descripcion: "DESCRIPCIÓN_DÍA_21",
+imagen: "IMAGEN_DÍA_21",
+enlace: "ENLACE_DÍA_21"
+},
+{
+dia: 22,
+titulo: "TÍTULO_DÍA_22",
+descripcion: "DESCRIPCIÓN_DÍA_22",
+imagen: "IMAGEN_DÍA_22",
+enlace: "ENLACE_DÍA_22"
+},
+{
+dia: 23,
+titulo: "TÍTULO_DÍA_23",
+descripcion: "DESCRIPCIÓN_DÍA_23",
+imagen: "IMAGEN_DÍA_23",
+enlace: "ENLACE_DÍA_23"
+},
+{
+dia: 24,
+titulo: "TÍTULO_DÍA_24",
+descripcion: "DESCRIPCIÓN_DÍA_24",
+imagen: "IMAGEN_DÍA_24",
+enlace: "ENLACE_DÍA_24"
+}
+];
+
+/* ==========================================================================
+   LÓGICA (no necesitas tocar nada a partir de aquí)
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const KEY_ABIERTAS = "calendario-adviento-abiertas";
+  const KEY_VISTOS = "calendario-adviento-vistos";
+  const KEY_DESBLOQ = "calendario-adviento-desbloqueadas";
+  const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cuadricula = $("cuadricula"), fondoModal = $("fondoModal"), fondoFinal = $("fondoFinal");
+  const botones = {};
+  let abiertas = new Set(), desbloqueadas = new Set();
+  let ultimoBoton = null, avisoTimer = null, final24Pendiente = false;
+  let galeriaConstruida = false, historiaNueva = false, arrancado = false;
+
+  /* ---- Fechas: cada casilla se desbloquea a las 00:00 (hora local) de su día ---- */
+  const fechaDia = (dia) => new Date(ANIO, MES - 1, dia);
+  /* Una casilla desbloqueada o ya abierta NO vuelve a bloquearse nunca, aunque cambie la fecha del dispositivo */
+  const disponible = (dia) => MODO_PRUEBA || desbloqueadas.has(dia) || abiertas.has(dia) || new Date() >= fechaDia(dia);
+
+  /* Memoriza como desbloqueadas (para siempre) las casillas cuya fecha ya ha llegado */
+  function registrarDesbloqueos() {
+    if (MODO_PRUEBA) return;
+    let cambio = false;
+    recuerdos.forEach((r) => {
+      if (!desbloqueadas.has(r.dia) && new Date() >= fechaDia(r.dia)) { desbloqueadas.add(r.dia); cambio = true; }
+    });
+    if (cambio) guardar();
+  }
+
+  /* ---- Persistencia (try/catch por si el navegador bloquea localStorage) ---- */
+  function leerLista(clave) {
+    const lista = JSON.parse(localStorage.getItem(clave)) || [];
+    return new Set(lista.filter((d) => Number.isInteger(d) && d >= 1 && d <= recuerdos.length));
+  }
+  function cargar() {
+    if (MODO_PRUEBA) return;
+    try { abiertas = leerLista(KEY_ABIERTAS); } catch (e) { abiertas = new Set(); }
+    try { desbloqueadas = leerLista(KEY_DESBLOQ); } catch (e) { desbloqueadas = new Set(); }
+  }
+  function guardar() {
+    if (MODO_PRUEBA) return;
+    try {
+      localStorage.setItem(KEY_ABIERTAS, JSON.stringify([...abiertas]));
+      localStorage.setItem(KEY_DESBLOQ, JSON.stringify([...desbloqueadas]));
+      localStorage.setItem(KEY_VISTOS, String(abiertas.size));
+    } catch (e) { /* sin almacenamiento */ }
+  }
+
+  /* ---- Detecta si un valor sigue siendo un placeholder ---- */
+  const esPlaceholder = (v, prefijo) => !v || String(v).trim() === "" || String(v).startsWith(prefijo);
+
+  /* ---- Estado visual de una casilla (bloqueada / abierta) ---- */
+  function aplicarEstado(b, dia) {
+    const bloqueada = !disponible(dia), abierta = abiertas.has(dia);
+    b.classList.toggle("bloqueada", bloqueada);
+    b.classList.toggle("abierta", abierta);
+    b.setAttribute("aria-label", "Día " + dia + (bloqueada ? ", bloqueado" : abierta ? ", ya abierto" : ""));
+    return bloqueada;
+  }
+
+  /* ---- Animación suave de desbloqueo ---- */
+  function animarDesbloqueo(b, retraso) {
+    if (reducirMovimiento || !b.animate) return;
+    b.animate([
+      { boxShadow: "0 0 0 0 rgba(201,162,75,0)", transform: "scale(.94)" },
+      { boxShadow: "0 0 0 10px rgba(201,162,75,.35)", transform: "scale(1.06)", offset: .5 },
+      { boxShadow: "0 0 0 0 rgba(201,162,75,0)", transform: "scale(1)" }
+    ], { duration: 1100, delay: retraso || 0, easing: "ease-out" });
+  }
+
+  /* ---- Construye la cuadrícula ---- */
+  function crearCasillas() {
+    recuerdos.forEach((r, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "casilla";
+      b.style.setProperty("--i", i);
+      b.textContent = r.dia;
+      const bloqueada = aplicarEstado(b, r.dia);
+      b.addEventListener("click", () => alPulsar(r, b));
+      cuadricula.appendChild(b);
+      botones[r.dia] = b;
+      // Las casillas ya disponibles y sin abrir "despiertan" tras la animación de entrada
+      if (!bloqueada && !abiertas.has(r.dia)) animarDesbloqueo(b, 900 + i * 60);
+    });
+  }
+
+  /* ---- Revisa las fechas (cada minuto y al volver a la pestaña) ---- */
+  function refrescarBloqueos() {
+    registrarDesbloqueos();
+    recuerdos.forEach((r) => {
+      const b = botones[r.dia];
+      const estabaBloqueada = b.classList.contains("bloqueada");
+      if (!aplicarEstado(b, r.dia) && estabaBloqueada) animarDesbloqueo(b);
+    });
+  }
+
+  /* ---- Aviso temporal ---- */
+  function mostrarAviso(texto) {
+    const a = $("aviso");
+    a.textContent = texto;
+    a.classList.add("visible");
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => a.classList.remove("visible"), 3200);
+  }
+
+  /* ---- Clic en una casilla ---- */
+  function alPulsar(r, b) {
+    if (disponible(r.dia)) { abrirModal(r, b); return; }
+    mostrarAviso("Este recuerdo estará disponible el día " + r.dia + " de " + MESES[MES - 1] + " ❤️");
+    if (!reducirMovimiento && b.animate) {
+      b.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" },
+                 { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 400 });
+    }
+  }
+
+  /* ---- Contador ---- */
+  function actualizarContador() {
+    $("contador").textContent = "Has descubierto " + abiertas.size + " de " + recuerdos.length + " recuerdos ❤️";
+  }
+
+  /* ---- "Nuestra historia completa": galería que se desbloquea con las 24 casillas abiertas ---- */
+  const historiaDisponible = () => MODO_PRUEBA || abiertas.size === recuerdos.length;
+
+  function construirGaleria() {
+    const g = $("galeria");
+    const vacia = () => { const d = document.createElement("div"); d.className = "tarjeta-vacia"; d.textContent = "❤"; return d; };
+    recuerdos.forEach((r, i) => {
+      const t = document.createElement("button");
+      t.type = "button";
+      t.className = "tarjeta";
+      t.style.setProperty("--i", i);
+      t.setAttribute("aria-label", "Ver de nuevo el recuerdo del día " + r.dia);
+      if (esPlaceholder(r.imagen, "IMAGEN_")) t.appendChild(vacia());
+      else {
+        const img = document.createElement("img");
+        img.className = "tarjeta-img"; img.src = r.imagen; img.alt = ""; img.loading = "lazy";
+        img.onerror = () => img.replaceWith(vacia());
+        t.appendChild(img);
+      }
+      const info = document.createElement("div"); info.className = "tarjeta-info";
+      const dia = document.createElement("div"); dia.className = "tarjeta-dia"; dia.textContent = "Día " + r.dia;
+      const tit = document.createElement("div"); tit.className = "tarjeta-titulo"; tit.textContent = r.titulo;
+      info.append(dia, tit);
+      t.appendChild(info);
+      t.addEventListener("click", () => abrirModal(r, t));
+      g.appendChild(t);
+    });
+  }
+
+  function actualizarHistoria() {
+    const seccion = $("historia"), g = $("galeria"), nota = $("historiaNota");
+    const ok = historiaDisponible();
+    seccion.classList.toggle("bloqueada", !ok);
+    if (!ok) {
+      nota.textContent = "Se desbloquea al abrir los " + recuerdos.length + " recuerdos. Te faltan " + (recuerdos.length - abiertas.size) + ".";
+      g.hidden = true;
+      return;
+    }
+    nota.textContent = "Todos nuestros recuerdos, para volver a vivirlos cuando quieras.";
+    if (!galeriaConstruida) {
+      galeriaConstruida = true;
+      construirGaleria();
+      if (arrancado) { g.classList.add("aparece"); historiaNueva = true; } // se acaba de desbloquear
+    }
+    g.hidden = false;
+  }
+
+  /* Tras cerrar la última ventana, lleva a la galería recién desbloqueada */
+  function irAHistoria() {
+    if (!historiaNueva) return;
+    historiaNueva = false;
+    setTimeout(() => $("historia").scrollIntoView({ behavior: reducirMovimiento ? "auto" : "smooth", block: "start" }), 300);
+  }
+
+  /* ---- Modal del recuerdo (se puede abrir desde la casilla o desde la galería) ---- */
+  function abrirModal(r, origen) {
+    ultimoBoton = origen;
+    const media = $("modalMedia");
+    const poner = () => { media.textContent = ""; const d = document.createElement("div"); d.className = "modal-sin-imagen"; d.textContent = "❤"; media.appendChild(d); };
+    media.textContent = "";
+    if (esPlaceholder(r.imagen, "IMAGEN_")) poner();
+    else {
+      const img = document.createElement("img");
+      img.className = "modal-imagen"; img.src = r.imagen; img.alt = r.titulo; img.loading = "lazy";
+      img.onerror = poner;
+      media.appendChild(img);
+    }
+    $("modalDia").textContent = "Día " + r.dia;
+    $("modalTitulo").textContent = r.titulo;
+    $("modalDescripcion").textContent = r.descripcion;
+    const enlace = $("modalEnlace");
+    if (esPlaceholder(r.enlace, "ENLACE_")) { enlace.hidden = true; }
+    else { enlace.href = r.enlace; enlace.textContent = TEXTO_BOTON; enlace.hidden = false; }
+
+    fondoModal.classList.add("activo");
+    document.body.style.overflow = "hidden";
+    $("cerrar").focus();
+
+    const eraNueva = !abiertas.has(r.dia);
+    abiertas.add(r.dia);
+    aplicarEstado(botones[r.dia], r.dia);
+    guardar();
+    actualizarContador();
+    actualizarHistoria();
+
+    // Casilla 24 (la primera vez): confeti ahora y ventana especial al cerrar el recuerdo
+    if (eraNueva && r.dia === recuerdos.length) { final24Pendiente = true; setTimeout(lanzarConfeti, 350); }
+  }
+
+  function cerrarModal() {
+    fondoModal.classList.remove("activo");
+    document.body.style.overflow = "";
+    if (final24Pendiente) { final24Pendiente = false; setTimeout(abrirFinal, 450); return; }
+    if (ultimoBoton) ultimoBoton.focus();
+    irAHistoria();
+  }
+
+  /* ---- Ventana especial final ---- */
+  function abrirFinal() {
+    $("finalTitulo").textContent = MENSAJE_FINAL.titulo;
+    $("finalTexto").textContent = MENSAJE_FINAL.texto;
+    fondoFinal.classList.add("activo");
+    document.body.style.overflow = "hidden";
+    $("cerrarFinal").focus();
+  }
+  function cerrarFinal() {
+    fondoFinal.classList.remove("activo");
+    document.body.style.overflow = "";
+    if (ultimoBoton) ultimoBoton.focus();
+    irAHistoria();
+  }
+
+  $("cerrar").addEventListener("click", cerrarModal);
+  $("cerrarFinal").addEventListener("click", cerrarFinal);
+  fondoModal.addEventListener("click", (e) => { if (e.target === fondoModal) cerrarModal(); }); // clic fuera
+  fondoFinal.addEventListener("click", (e) => { if (e.target === fondoFinal) cerrarFinal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (fondoFinal.classList.contains("activo")) cerrarFinal();
+    else if (fondoModal.classList.contains("activo")) cerrarModal();
+  });
+
+  /* ---- Corazones flotantes sutiles ---- */
+  function crearCorazones() {
+    const cont = $("corazones");
+    const cantidad = window.innerWidth < 700 ? 9 : 16;
+    for (let i = 0; i < cantidad; i++) {
+      const c = document.createElement("span");
+      c.className = "corazon";
+      c.textContent = i % 3 === 0 ? "♡" : "❤";
+      c.style.left = Math.random() * 100 + "%";
+      c.style.fontSize = 10 + Math.random() * 18 + "px";
+      c.style.animationDuration = 14 + Math.random() * 16 + "s";
+      c.style.animationDelay = -Math.random() * 20 + "s";
+      cont.appendChild(c);
+    }
+  }
+
+  /* ---- Confeti en canvas (sin librerías) ---- */
+  function lanzarConfeti() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canvas = $("confeti"), ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+    const colores = ["#f4c6d0", "#d9788f", "#c9a24b", "#f7ece0", "#ffffff", "#e59aa9"];
+    const piezas = Array.from({ length: 160 }, () => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .55,
+      vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 6,
+      s: 6 + Math.random() * 7, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+      c: colores[(Math.random() * colores.length) | 0], corazon: Math.random() < .3
+    }));
+    const inicio = performance.now();
+    (function paso(t) {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      piezas.forEach((p) => {
+        p.vy += .28; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        if (p.corazon) { ctx.font = p.s * 2 + "px serif"; ctx.fillText("❤", -p.s, p.s); }
+        else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        ctx.restore();
+      });
+      if (t - inicio < 4200) requestAnimationFrame(paso);
+      else ctx.clearRect(0, 0, innerWidth, innerHeight);
+    })(inicio);
+  }
+
+  /* ---- Arranque ---- */
+  cargar();
+  registrarDesbloqueos();
+  crearCasillas();
+  crearCorazones();
+  actualizarContador();
+  actualizarHistoria();
+  arrancado = true;
+  setInterval(refrescarBloqueos, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refrescarBloqueos(); });
+  if (MODO_PRUEBA) mostrarAviso("Modo prueba activo: todas las casillas están desbloqueadas");
+})();
+</script>
+</body>
+</html>
